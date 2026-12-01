@@ -1990,8 +1990,16 @@ nlmixr2saveInvalidate <- function() {
 #' `fit := nlmixr2(...)` and `Foo := new_class()` keep working whichever is
 #' attached first.  Any other call (including one to a function of your own
 #' with a `name` argument) is cached as usual; use `` S7::`:=` `` to bind
-#' those.  When S7 is attached it also keeps data.table's `:=` off the search
-#' path, and nlmixr2save then has nothing to move in front of.
+#' those.  When S7 is attached it also keeps data.table's and rlang's `:=` off
+#' the search path, and nlmixr2save then has nothing to move in front of.
+#'
+#' @section rlang:
+#'
+#' rlang also exports a `:=` that only works inside dynamic dots
+#' (`list2(!!nm := value)`) and errors anywhere else.  As for data.table,
+#' when rlang is attached after nlmixr2save, nlmixr2save re-attaches itself
+#' in front of rlang so `fit := nlmixr2(...)` keeps working; rlang captures
+#' `:=` inside dynamic dots without looking it up, so it is unaffected.
 #'
 #' @param x the name of the object to assign the value to
 #'
