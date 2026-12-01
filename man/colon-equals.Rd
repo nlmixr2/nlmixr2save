@@ -82,8 +82,18 @@ nlmixr2save re-attaches itself in front of S7, as for data.table, so both
 \code{fit := nlmixr2(...)} and \code{Foo := new_class()} keep working whichever is
 attached first.  Any other call (including one to a function of your own
 with a \code{name} argument) is cached as usual; use \code{S7::`:=`} to bind
-those.  When S7 is attached it also keeps data.table's \verb{:=} off the search
-path, and nlmixr2save then has nothing to move in front of.
+those.  When S7 is attached it also keeps data.table's and rlang's \verb{:=} off
+the search path, and nlmixr2save then has nothing to move in front of.
+}
+
+\section{rlang}{
+
+
+rlang also exports a \verb{:=} that only works inside dynamic dots
+(\code{list2(!!nm := value)}) and errors anywhere else.  As for data.table,
+when rlang is attached after nlmixr2save, nlmixr2save re-attaches itself
+in front of rlang so \code{fit := nlmixr2(...)} keeps working; rlang captures
+\verb{:=} inside dynamic dots without looking it up, so it is unaffected.
 }
 
 \examples{

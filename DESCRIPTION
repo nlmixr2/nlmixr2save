@@ -34,6 +34,7 @@ Suggests:
     nlmixr2data,
     nlmixr2est (>= 5.0.2),
     PopED,
+    rlang,
     rmarkdown,
     S7,
     testthat (>= 3.0.0),

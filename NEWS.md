@@ -6,6 +6,11 @@
   names the class or generic after the variable, instead of failing with
   `argument "name" is missing` (and nothing is cached for them).
 
+* Attaching rlang after nlmixr2save (`library(nlmixr2); library(rlang)`) no
+  longer turns `fit := nlmixr2(...)` into "`:=` can only be used within
+  dynamic dots": nlmixr2save re-attaches itself in front of rlang, as it does
+  for data.table and S7.  rlang's `list2(!!nm := value)` is unaffected.
+
 * Attaching S7 (>= 1.0.0) after nlmixr2save (`library(nlmixr2);
   library(S7)`) no longer breaks `fit := nlmixr2(...)` with an unused `name`
   argument: nlmixr2save re-attaches itself in front of S7, as it does for

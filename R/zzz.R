@@ -1,8 +1,9 @@
 ## Packages whose attached `:=` masks nlmixr2save's when they are attached
-## after it.  data.table's `:=` only errors outside `DT[...]` (#8); S7's
+## after it.  data.table's `:=` only errors outside `DT[...]` (#8), and
+## rlang's only inside dynamic dots (`list2(!!nm := 1)`); S7's
 ## (>= 1.0.0) names a class or generic after its variable, which nlmixr2save's
 ## `:=` hands on to S7's (see .nlmixr2saveS7Bind(), #18).
-.nlmixr2saveMaskers <- c("data.table", "S7")
+.nlmixr2saveMaskers <- c("data.table", "rlang", "S7")
 
 #' Re-attach nlmixr2save in front of a package that masks its `:=`
 #'
@@ -12,6 +13,10 @@
 #' `fit := nlmixr2(...)` into that error.  data.table itself never looks `:=`
 #' up on the search path -- `[.data.table` handles it inside `j` -- so putting
 #' nlmixr2save back in front costs data.table nothing.
+#'
+#' rlang likewise exports a `:=` that only errors ("`:=` can only be used
+#' within dynamic dots"); rlang captures `:=` inside dynamic dots
+#' (`list2(!!nm := 1)`) without looking it up, so it is unaffected too.
 #'
 #' S7 (>= 1.0.0) exports a `:=` that turns `x := f(...)` into
 #' `x <- f(..., name = "x")`, so attaching S7 after nlmixr2save turns
@@ -24,9 +29,11 @@
 #' when nlmixr2save is not attached, since then `:=` was never going to reach
 #' nlmixr2save's, when nlmixr2save is already in front, or when the package
 #' was attached without a `:=` of its own (`library(data.table,
-#' exclude=":=")`, or the `conflictRules()` S7 sets up for data.table).
+#' exclude=":=")`, or the `conflictRules()` S7 sets up for data.table and
+#' rlang).
 #'
-#' @param pkgname the package just attached (`"data.table"` or `"S7"`), as
+#' @param pkgname the package just attached (`"data.table"`, `"rlang"` or
+#'   `"S7"`), as
 #'   passed by the package-event hook
 #' @param pkgpath passed by the package-event hook; ignored
 #' @return invisible `TRUE` when nlmixr2save was re-attached, otherwise
@@ -100,11 +107,12 @@
       pkgname,
       " so ",
       "`fit := nlmixr2(...)` keeps working ",
-      if (identical(pkgname, "S7")) {
-        "(S7's `Foo := new_class()` still binds S7 classes and generics)"
-      } else {
+      switch(
+        pkgname,
+        S7 = "(S7's `Foo := new_class()` still binds S7 classes and generics)",
+        rlang = "(rlang's `list2(!!nm := value)` is unaffected)",
         "(data.table's `DT[, a := b]` is unaffected)"
-      }
+      )
     )
     return(invisible(TRUE))
   }
